@@ -9,10 +9,32 @@
   const GA = 'G-NGTYFRNT34';
   const KEY = 'laas-consent', VERSION = 1, YEAR = 365 * 864e5;
   const ok = (() => { try { return /(^|\.)laaslocks\.com$/.test(location.hostname) || localStorage.getItem('laas-ga-test') === '1'; } catch { return false; } })();
+  // a device of ours, not a customer's: open any page once with ?laas-team=1 and this browser stays out of the
+  // statistics from then on (?laas-team=0 puts it back). A visit that arrives from a local copy or from our own
+  // preview pages is one of ours too. Such a device sends nothing to Google, here or in the checkout (laas_stats=0).
+  const team = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get('laas-team');
+      if (q === '1' || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|ericlaas\.github\.io)(:\d+)?(\/|$)/.test(document.referrer)) localStorage.setItem('laas-team', '1');
+      if (q === '0') localStorage.removeItem('laas-team');
+      return localStorage.getItem('laas-team') === '1';
+    } catch { return false; }
+  })();
+  // one address per page: "/" and "/index.html", "/buy" and "/buy.html" are the same page, and the page's own canonical
+  // says which. Only when the canonical is this very page; the query stays, it carries the campaign.
+  const here = () => {
+    try {
+      const l = document.querySelector('link[rel="canonical"]');
+      const u = l && new URL(l.href, location.href);
+      const same = p => p.replace(/(index)?(\.html)?$/, '').replace(/\/$/, '');
+      return u && u.origin === location.origin && u.pathname !== location.pathname && same(u.pathname) === same(location.pathname)
+        ? u.origin + u.pathname + location.search + location.hash : null;
+    } catch { return null; }
+  };
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { dataLayer.push(arguments); };
 
-  const da = /^da/i.test(document.documentElement.lang);
+  const da =/^da/i.test(document.documentElement.lang);
   const T = da ? {
     title: 'Cookies',
     text: 'Vi vil gerne bruge cookies fra Google Analytics til at se, hvordan siden bruges, og cookies til markedsføring til at måle vores annoncer. Kun hvis du siger ja.',
@@ -45,25 +67,28 @@
   // the visitor's choice into Consent Mode, and Google's script on the first yes to statistics
   const apply = c => {
     const g = v => v ? 'granted' : 'denied';
-    window['ga-disable-' + GA] = !c.s;
-    gtag('consent', 'update', { analytics_storage: g(c.s), ad_storage: g(c.m), ad_user_data: g(c.m), ad_personalization: g(c.m) });
-    window.laasConsent.statistics = !!c.s;
+    const stats = !!c.s && !team; // a yes on a device of ours counts as a no for the statistics
+    window['ga-disable-' + GA] = !stats;
+    gtag('consent', 'update', { analytics_storage: g(stats), ad_storage: g(c.m), ad_user_data: g(c.m), ad_personalization: g(c.m) });
+    window.laasConsent.statistics = stats;
     window.laasConsent.marketing = !!c.m;
     // the same yes/no for the checkout on shop.laaslocks.com, whose Shopify pixel ("LAAS GA4") reads it: only the choice,
     // no ID (strictly necessary, like the choice itself)
-    try { if (ok) document.cookie = 'laas_stats=' + (c.s ? 1 : 0) + '; domain=laaslocks.com; path=/; max-age=31536000; SameSite=Lax; Secure'; } catch { /* blocked */ }
-    dispatchEvent(new Event('laas-consent'));
-    if (c.s && ok && !loaded) {
+    try { if (ok) document.cookie = 'laas_stats=' + (stats ? 1 : 0) + '; domain=laaslocks.com; path=/; max-age=31536000; SameSite=Lax; Secure'; } catch { /* blocked */ }
+    if (stats && ok && !loaded) {
       loaded = true;
       gtag('js', new Date());
-      gtag('config', GA);
+      const at = here();
+      gtag('config', GA, at ? { page_location: at } : {});
       const s = document.createElement('script');
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
       document.head.appendChild(s);
     }
+    // told last: what ga-events.js sends on a yes (the product seen, a missing page) lands after Google's tag is set up
+    dispatchEvent(new Event('laas-consent'));
     // a no after a yes: Google's cookies go (on this host and on .laaslocks.com, where gtag puts them)
-    if (!c.s) document.cookie.split(';').map(x => x.split('=')[0].trim()).filter(n => /^_ga(_|$)|^_gid$|^_gat/.test(n)).forEach(n => {
+    if (!stats) document.cookie.split(';').map(x => x.split('=')[0].trim()).filter(n => /^_ga(_|$)|^_gid$|^_gat/.test(n)).forEach(n => {
       [location.hostname, '.laaslocks.com', ''].forEach(d => { document.cookie = n + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : ''); });
     });
   };
