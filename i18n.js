@@ -17,6 +17,11 @@
     const q = new URLSearchParams(location.search).get('lang');
     if (q === 'da' || q === 'en') localStorage.setItem('laas-lang', q);
     want = q || localStorage.getItem('laas-lang');
+    // back from Shopify's checkout (its cart link only knows the English cart): the language the buyer left in, once
+    if (/\/cart-v2\.html$/.test(location.pathname)) {
+      if (!want && !/\/da\//.test(location.pathname)) want = sessionStorage.getItem('laas.checkout-lang');
+      sessionStorage.setItem('laas.checkout-lang', '');
+    }
   } catch {}
   // a page with one address for both languages (the 404 page) follows the choice and translates itself
   const lang = alt ? (H.lang === 'da' ? 'da' : 'en') : (want === 'da' ? 'da' : 'en');
@@ -214,7 +219,7 @@
   "Call LAAS": "Ring til LAAS", "Call LAAS ↗": "Ring til LAAS ↗",
   "Ring-Lock": "Ring-Lock",
   "Locks you can love. · © 2026 LAAS ApS · Designed in Copenhagen": "Locks you can love. · © 2026 LAAS ApS · Designet i København",
-  "Shipping €9, free with two locks": "Fragt 75 kr., gratis med to låse",
+  "Shipping €9, free with two locks": "Fragt 75 kr, gratis med to låse",
   "Lock manually like any other bike lock.": "Lås med hånden som enhver anden cykellås.",
   "Unlock with the app, even without internet.": "Lås op med appen, også uden internet.",
   "Don’t measure. 57-day trial: Fall in love or your money back": "Du behøver ikke måle. 57 dages prøvetid: Forelsk dig, eller få pengene tilbage",
