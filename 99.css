@@ -21,9 +21,10 @@ h2 { font-size: clamp(34px, 4.6vw, 64px); }
 .btn:active { transform: scale(.985); }
 
 /* the first screen: the lock on the bike, the price and the button */
-.hero__pic { position: relative; height: 40svh; min-height: 270px; max-height: 420px; overflow: hidden; background: #b89a8c; color: #fff; }
+.hero__pic { position: relative; height: 36svh; min-height: 220px; max-height: 420px; overflow: hidden; background: #b89a8c; color: #fff; }
 .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 52% 40%; transition: opacity .6s var(--ease); }
-.pic--steel img { opacity: 0; object-position: 50% 45%; }
+@media (max-width: 899px) { .pic--black img { top: -18%; height: 118%; } }
+.pic--steel img { opacity: 0; object-position: 50% 72%; }
 [data-finish="steel"] .pic--steel img { opacity: 1; }
 .hero__pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(24, 32, 33, .34), transparent 34%, transparent 40%, rgba(24, 32, 33, .66)); }
 .logo { position: absolute; z-index: 1; height: auto; left: var(--gut); top: max(20px, env(safe-area-inset-top)); width: 120px; }
@@ -31,23 +32,23 @@ h2 { font-size: clamp(34px, 4.6vw, 64px); }
 h1 { font-size: clamp(40px, 11.4vw, 64px); }
 .hero__copy p { text-wrap: balance; margin-top: 8px; font-size: 16px; line-height: 1.35; max-width: 22em; }
 
-.card { padding: 20px var(--gut) 34px; }
+.card { padding: 16px var(--gut) 34px; }
 .card__for { font: 500 14px/1.2 var(--head); color: var(--teal); }
 .price { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; white-space: nowrap; }
 .price strong { font: 400 56px/1 var(--head); letter-spacing: -.045em; }
 .price s { font: 400 22px/1 var(--head); color: var(--slate); text-decoration-thickness: 1.5px; }
 .price span { margin-left: auto; align-self: center; padding: 7px 12px; border-radius: 99px; background: #fff; font: 500 14px/1 var(--head); }
-.pick { display: flex; gap: 8px; margin-top: 14px; }
+.pick { display: flex; gap: 8px; margin-top: 10px; }
 .pick legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .pick label { flex: 1; cursor: pointer; }
 .pick input, .flex input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.pick span { display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 99px; font: 500 16px/1 var(--head); white-space: nowrap; transition: border-color .2s, background .2s; }
+.pick span { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 99px; font: 500 16px/1 var(--head); white-space: nowrap; transition: border-color .2s, background .2s; }
 .pick span img { width: 34px; height: 34px; border-radius: 50%; mix-blend-mode: multiply; }
 .pick small { font: 400 14px/1 Inter, sans-serif; color: var(--slate); }
 .pick input:checked + span { border-color: var(--ink); background: #fff; }
 .pick input:disabled + span { opacity: .4; text-decoration: line-through; }
 .pick input:focus-visible + span, .flex input:focus-visible + i { outline: 2px solid var(--teal); outline-offset: 3px; }
-.flex { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 4px 0; font-size: 15px; line-height: 1.35; cursor: pointer; }
+.flex { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 14px 0; border: solid var(--line); border-width: 1px 0; font-size: 15px; line-height: 1.35; cursor: pointer; }
 .flex b { font-weight: 600; white-space: nowrap; }
 .flex i { flex: none; width: 24px; height: 24px; border: 1.5px solid rgba(32, 47, 48, .4); border-radius: 7px; background: #fff; }
 .flex input:checked + i { border-color: var(--teal); background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7 10 17l-5-5'/%3E%3C/svg%3E") center/20px no-repeat; }
@@ -55,7 +56,7 @@ h1 { font-size: clamp(40px, 11.4vw, 64px); }
 .card__code { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 12px; font-size: 15px; color: var(--slate); white-space: nowrap; }
 .card__code b { font-weight: 600; color: var(--ink); }
 .card__code svg { width: 18px; height: 18px; fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.card__love { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); text-align: center; font-size: 15px; line-height: 1.45; text-wrap: balance; }
+.card__love { margin-top: 16px; text-align: center; font-size: 15px; line-height: 1.45; text-wrap: balance; }
 .pay { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 18px; }
 .pay img { height: 20px; width: auto; max-width: 52px; }
 
@@ -94,7 +95,7 @@ h1 { font-size: clamp(40px, 11.4vw, 64px); }
   .price s { font-size: 28px; }
   .pick { margin-top: 10px; }
   .pick span { height: 60px; }
-  .flex { margin-top: 20px; }
+  .flex { margin-top: 24px; }
   .card .btn { margin-top: 20px; min-height: 66px; font-size: 19px; }
   .card__code { margin-top: 16px; }
   .pay { margin-top: 28px; gap: 20px; }

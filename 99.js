@@ -38,15 +38,21 @@
     paint();
   }).catch(() => {}));
 
-  // the bar at the bottom of a phone, once the card's own button is out of sight
-  const bar = $('#bar'), seen = new Map();
+  // the bar at the bottom, once the card's own button is out of sight (also behind the cookie row: consent.js sets --consent-h)
+  const bar = $('#bar'), btn = $('.card [data-go]');
   bar.hidden = false;
-  const io = new IntersectionObserver(es => {
-    es.forEach(e => seen.set(e.target, e.isIntersecting));
-    bar.classList.toggle('is-on', ![...seen.values()].some(Boolean));
-    bar.inert = !bar.classList.contains('is-on');
-  });
-  $$('main [data-go]').forEach(a => io.observe(a));
+  let queued = 0;
+  const look = () => {
+    queued = 0;
+    const r = btn.getBoundingClientRect(), row = parseFloat(root.style.getPropertyValue('--consent-h')) || 0;
+    const on = r.bottom < 0 || r.bottom - 12 > innerHeight - row;
+    bar.classList.toggle('is-on', on); bar.inert = !on;
+  };
+  const later = () => { queued = queued || requestAnimationFrame(look); };
+  addEventListener('scroll', later, { passive: true });
+  addEventListener('resize', later);
+  new MutationObserver(later).observe(root, { attributes: true, attributeFilter: ['style'] });
+  look();
 
   // the films play while you see them
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
