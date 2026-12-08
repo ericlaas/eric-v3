@@ -27,22 +27,6 @@
   // 119 / 899, the third back at 129 / 999; two locks ship free. 'free' stays only for old callers
   const PRICES = { en: { lock: 129, second: 119, was: 149, flex: 9.99, ship: 9, free: 250 }, da: { lock: 999, second: 899, was: 1099, flex: 75, ship: 75, free: 1900 } };
   const P = PRICES[lang];
-  // the mail offer (Dec 2026): a personal one-time code from a LAAS mail, buy.html?code=LAAS-XXXXXX. The code is kept in
-  // this browser until the offer ends, every lock shows the mail's price, and shopify.js hands the code to the checkout.
-  // It leaves the address bar, so it is not copied, shared or counted along with the page. Cleared after an order (cart-nav.js).
-  // The price here must match the Shopify discount "Friends of LAAS – 99 €" (a percentage of the list price).
-  const OFFER = { en: 99, da: 766.64, until: Date.UTC(2027, 1, 28, 22, 59, 59) };
-  const list = P.lock;
-  let code = null;
-  if (Date.now() < OFFER.until) try {
-    const ok = v => /^LAAS-[A-Z0-9]{6}$/.test(v || '') ? v : null, q = new URLSearchParams(location.search);
-    code = ok((q.get('code') || '').trim().toUpperCase());
-    if (code) {
-      localStorage.setItem('laas.code', code);
-      const u = new URL(location.href); u.searchParams.delete('code'); history.replaceState(history.state, '', u);
-    } else code = ok(localStorage.getItem('laas.code'));
-  } catch { /* storage blocked: this page still shows the price, the code is in the mail */ }
-  if (code) { P.lock = P.second = OFFER[lang]; }
   const lockSum = n => Math.ceil(n / 2) * P.lock + Math.floor(n / 2) * P.second;
   const shipFor = locks => locks >= 2 ? 0 : P.ship;
   const money = n => {
@@ -283,16 +267,7 @@
   "Approval": "Godkendelse",
   };
   const t = s => (lang === 'da' && DA[s]) || s;
-  window.LAAS_I18N = { lang, P, money, t, lockSum, shipFor, code };
-  // with a mail code: €99, the list price struck through and the code beside it, on the home page and the buy page
-  if (code) {
-    document.querySelectorAll('[data-price="lock"], .price-line > strong').forEach(el => { el.textContent = money(P.lock); });
-    document.querySelectorAll('.price-line').forEach(el => {
-      const was = el.querySelector('.price-was'), label = el.querySelector(':scope > .label');
-      if (was) was.innerHTML = `<s>${money(list)}</s> <small>${lang === 'da' ? 'din kode' : 'your code'} <b>${code}</b></small>`;
-      if (label) label.style.display = 'none';
-    });
-  }
+  window.LAAS_I18N = { lang, P, money, t, lockSum, shipFor };
 
   // the landing page translates itself (darkroom.js); here only its prices are shared
   if (document.getElementById('stage')) { wire(); return; }

@@ -39,8 +39,6 @@
         if (u.landing) p.set('attributes[landing]', u.landing);
       }
     } catch {}
-    // the personal code from a LAAS mail (i18n.js keeps it): the checkout opens with it already filled in
-    try { const c = localStorage.getItem('laas.code'); if (/^LAAS-[A-Z0-9]{6}$/.test(c || '') && Date.now() < Date.UTC(2027, 1, 28, 22, 59, 59)) p.set('discount', c); } catch {}
     return `https://${SHOP.domain}/cart/${l.join(',')}?${p}`;
   };
   window.LAAS_SHOPIFY = { ready, url };
