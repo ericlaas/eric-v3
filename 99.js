@@ -1,5 +1,5 @@
 // LAAS · the mail page (99.html): the choices, the price on every button, and the way to the checkout.
-// The cart is the site's own (localStorage laas.cart.v1.en); checkout-v2.html hands it to Shopify with the code filled in.
+// One click: Shopify's checkout opens with the lock in it and the code filled in.
 (() => {
   if (!window.LAAS_CODE) return;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -20,24 +20,15 @@
   card.addEventListener('submit', e => { e.preventDefault(); $('.card [data-go]').click(); });
   paint();
 
-  // the choice becomes the cart just before the click lands (so the statistics see it too)
-  const fill = () => {
-    const { finish, qty, flex } = pick(), name = finish === 'steel' ? 'Steel' : 'Black';
-    const items = [{ id: 'ring-lock', name: 'Ring-Lock', finish: name, unit: PRICE, qty, img: `images/lock-${finish}-render.jpg` }];
-    if (flex) items.push({ id: 'flex-mount', name: 'Flex-Mount', finish: '', unit: FLEX, qty, img: 'images/flexmount.jpg' });
-    try { localStorage.setItem('laas.cart.v1.en', JSON.stringify(items)); return true; } catch { return false; }
-  };
+  // straight to Shopify's checkout (a cart permalink) with the lock, the code and the campaign; the site's own cart stays as it is
   const ids = { black: '43924317274379', steel: '43924324516107', flex: '43893585707275' };
-  $$('[data-go]').forEach(a => {
-    ['pointerdown', 'keydown'].forEach(t => a.addEventListener(t, e => { if (t === 'pointerdown' || e.key === 'Enter') fill(); }));
-    a.addEventListener('click', e => {
-      if (fill()) return;
-      // storage blocked: straight to Shopify, code included
-      e.preventDefault();
-      const { finish, qty, flex } = pick();
-      location.href = `https://laas-copenhagen.myshopify.com/cart/${ids[finish]}:${qty}${flex ? `,${ids.flex}:${qty}` : ''}?discount=${window.LAAS_CODE}&ref=laaslocks`;
-    });
-  });
+  const to = () => {
+    const { finish, qty, flex } = pick(), p = new URLSearchParams({ locale: 'en', ref: 'laaslocks', discount: window.LAAS_CODE });
+    Object.entries(window.LAAS_UTM || {}).forEach(([k, v]) => { p.set('utm_' + k, v); p.set(`attributes[utm_${k}]`, v); });
+    p.set('attributes[landing]', '/99.html');
+    return `https://laas-copenhagen.myshopify.com/cart/${ids[finish]}:${qty}${flex ? `,${ids.flex}:${qty}` : ''}?${p}`;
+  };
+  $$('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); location.href = to(); }));
 
   // a finish that sells out in Shopify cannot be picked
   ['black', 'steel'].forEach(f => fetch(`https://shop.laaslocks.com/products/ring-lock-${f}.js`).then(r => r.ok ? r.json() : null).then(p => {
