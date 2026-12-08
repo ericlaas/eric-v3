@@ -22,8 +22,11 @@
 
   // straight to Shopify's checkout (a cart permalink) with the lock, the code and the campaign; the site's own cart stays as it is
   const ids = { black: '43924317274379', steel: '43924324516107', flex: '43893585707275' };
+  // Denmark pays in kroner (999 kr, a little more than €129), so the code alone stops at 767 kr: LAAS99DK takes it down to 739 kr, €99.
+  // It only works in Denmark, and anywhere else the checkout would show a warning, so it goes along for Danes only.
+  const danish = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/Copenhagen' || /^da\b/i.test(navigator.language || '');
   const to = () => {
-    const { finish, qty, flex } = pick(), p = new URLSearchParams({ locale: 'en', ref: 'laaslocks', discount: window.LAAS_CODE });
+    const { finish, qty, flex } = pick(), p = new URLSearchParams({ locale: 'en', ref: 'laaslocks', discount: window.LAAS_CODE + (danish ? ',LAAS99DK' : '') });
     Object.entries(window.LAAS_UTM || {}).forEach(([k, v]) => { p.set('utm_' + k, v); p.set(`attributes[utm_${k}]`, v); });
     p.set('attributes[landing]', '/99.html');
     return `https://laas-copenhagen.myshopify.com/cart/${ids[finish]}:${qty}${flex ? `,${ids.flex}:${qty}` : ''}?${p}`;
