@@ -6,6 +6,8 @@
 // Statistics grants analytics_storage; marketing grants ad_storage, ad_user_data and ad_personalization.
 // The choice lives in localStorage "laas-consent" ({v, s, m, t}): strictly necessary, so it needs no consent itself.
 (() => {
+  // i18n.js is sending this visitor on to the page in their language: that page asks and counts, not this one
+  if (window.LAAS_LEAVING) return;
   const GA = 'G-NGTYFRNT34';
   const KEY = 'laas-consent', VERSION = 1, YEAR = 365 * 864e5;
   const ok = (() => { try { return /(^|\.)laaslocks\.com$/.test(location.hostname) || localStorage.getItem('laas-ga-test') === '1'; } catch { return false; } })();
@@ -15,7 +17,7 @@
   const team = (() => {
     try {
       const q = new URLSearchParams(location.search).get('laas-team');
-      if (q === '1' || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|ericlaas\.github\.io)(:\d+)?(\/|$)/.test(document.referrer)) localStorage.setItem('laas-team', '1');
+      if (q === '1' || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|ericlaas\.github\.io)(:\d+)?(\/|$)/.test(sessionStorage.getItem('laas.ref') || document.referrer)) localStorage.setItem('laas-team', '1');
       if (q === '0') localStorage.removeItem('laas-team');
       return localStorage.getItem('laas-team') === '1';
     } catch { return false; }
@@ -78,8 +80,11 @@
     if (stats && ok && !loaded) {
       loaded = true;
       gtag('js', new Date());
-      const at = here();
-      gtag('config', GA, at ? { page_location: at } : {});
+      const set = {}, at = here();
+      if (at) set.page_location = at;
+      // sent on from the other language's page (i18n.js): the site the visitor came from, not our own page
+      try { const from = sessionStorage.getItem('laas.ref'); if (from) { set.page_referrer = from; sessionStorage.removeItem('laas.ref'); } } catch { /* blocked */ }
+      gtag('config', GA, set);
       const s = document.createElement('script');
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
